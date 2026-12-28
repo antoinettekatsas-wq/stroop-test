@@ -21,5 +21,69 @@
 <button class=color-btn" data-color="green">GREEN</button>
 <button class=color-btn" data-color="yellow">YELLOW</button>
 </div>
+<script>
+const startScreen = document.getElementById("start-screen");
+const testScreen = document.getElementById("test-screen");
+const startBtn = document.getElementById("start-btn");
+const practiceToggle = document.getElementById("practice-toggle");
+const wordBox = document.getElementById("stimulus-word");
+const colorButtons = document.querySelectorAll(".color-btn");
+const colors = ["red", "blue", "green", "yellow"];
+const neutralStimulus = "XXXX"
+let trials = []
+let currentIndex = 0
+let startTime = 0
+let activeTrial = null;
+let results = []
+function pickRandom(arr) {return arr[Math.floor(Math.random()*arr.length)];}
+function shuffleArray(list) {for (let i = list.length - 1; i>0; i--){const j = Math.floor(Math.random()*(i+1));
+const temp = list[i];
+list[i]=list[j];
+list[j]=temp;}
+return list;}
+function makeTrial(condition, isPractice = false)
+{const ink = pickRandom(colors);
+if(condition === "congruent") {return {word: ink.toUpperCase(), ink:ink, condition:condition, isPractice:isPractice};}
+return {word:neutralStimulus, ink:ink, condition:"neutral", isPractice:isPractice};}
+function buildTrialList (includePractice) {
+const scoredTrials = [];
+const trialsPerCondition = 16;
+for (let i=0; i<trialsPerCondition; i++){
+const ink = pickRandom(colors);
+scoredTrials.push({word:ink.toUpperCase(), ink:ink, condition:"congruent", isPractice:false});}
+for (let i=0; i<trialsPerCondition; i++){
+const ink = pickRandom(colors);
+const wordColor = pickRandom(colors.filter(function(c) {return c !== ink; }));
+scoredTrials.push({word:wordColor.toUpperCase(), ink:ink, condition: "incongruent", isPractice:false});}
+for (let i=0; i<trialsPerCondition; i++){
+const ink = pickRandom(colors);
+scoredTrials.push({word:neutralStimulus, ink:ink, condition:"neutral", isPractice:false});}
+shuffleArray(scoredTrials);
+if (includePractice)
+{const practiceTrials = []
+for(let i=0; i<4; i++)
+{const cInk = pickRandom(colors); practiceTrials.push({word:cInk.toUpperCase(), ink:cInk, condition: "congruent", isPractice:true})
+const incInk = pickRandom(colors); const incWord = pickRandom(colors.filter(function(c) {return c !== incInk; }));
+practiceTrials.push({word:incWord.toUpperCase(), ink:incInk, condition:"incongruent", isPractice: true});
+const nInk = pickRandom(colors); 
+practiceTrials.push({word:neutralStimulus, ink:nInk, condition:"neutral", isPractice:true});}
+shuffleArray(practiceTrials);
+return practiceTrials.concat(scoredTrials);}
+return scoredTrials;}
+</script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
