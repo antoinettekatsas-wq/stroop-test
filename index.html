@@ -134,8 +134,17 @@ activeTrial = trials[currentIndex];
 wordBox.textContent = activeTrial.word;
 wordBox.style.color = inkColors[activeTrial.ink];
 startTime = performance.now();
-}else{ activeTrial = null;
+}else{ 
+activeTrial = null;
 testScreen.style.display = "none" }
+const congruentMean = meanRtForCondition(results, "congruent");
+const incongruentMean = meanRtForCondition(results, "incongruent");
+const neutralMean = meanRtForCondition(results, "neutral");
+document.getElementById("summary-stats").textContent =
+"Mean Correct RT (>=150 ms) — Congruent: " + congruentMean +
+" | Incongruent: " + incongruentMean +
+" | Neutral: " + neutralMean;
+document.getElementById("end-screen").style.display = "block";
 });
 });
 </script>
