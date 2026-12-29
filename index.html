@@ -94,7 +94,7 @@ results.push({trialNumber: currentIndex + 1, condition: activeTrial.condition, w
 currentIndex = currentIndex + 1; if (currentIndex < trials.length) {
 activeTrial = trials[currentIndex];
 wordBox.textContent = activeTrial.word;
-wordBox.style.color = inkColors[activeTrial.ink};
+wordBox.style.color = inkColors[activeTrial.ink];
 startTime = performance.now();
 }else{ activeTrial = null;
 testScreen.style.display = "none" }
