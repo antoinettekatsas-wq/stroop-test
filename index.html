@@ -210,8 +210,13 @@ function buildCsvText(rows, participantName, sessionDay) {
     "rtMs",
     "isPractice"
   ];
+
+  const validRows = rows.filter(function(r) {
+    return !r.isPractice && r.correct && r.rtMs >= 150;
+  });
+
   const lines = [headers.join(",")];
-  rows.forEach(function(r, idx) {
+  validRows.forEach(function(r, idx) {
     const rowValues = [
       participantName || "",
       sessionDay || "",
@@ -226,6 +231,7 @@ function buildCsvText(rows, participantName, sessionDay) {
     ];
     lines.push(rowValues.map(escapeCsvCell).join(","));
   });
+
   return lines.join("\n");
 }
 
