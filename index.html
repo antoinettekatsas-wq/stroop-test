@@ -114,6 +114,17 @@ startTime = performance.now();});
 colorButtons.forEach(function(btn){
 btn.addEventListener("click", function(){
 if (!activeTrial) {return;}
+function meanRtForCondition(rows, conditionName) {
+const matches = rows.filter(function(r) {
+return !r.isPractice && r.correct && r.rtMs >= 150 && r.condition === conditionName;
+});
+if (matches.length === 0) {
+return "N/A";}
+const sum = matches.reduce(function(acc, r) {
+return acc + r.rtMs;
+}, 0);
+return Math.round(sum / matches.length) + " ms";
+}
 const rtMs = performance.now()- startTime;
 const chosenColor =  btn.dataset.color;
 const correct = chosenColor === activeTrial.ink;
