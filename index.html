@@ -6,22 +6,24 @@
 <title>Stroop Color-Word Test</title>
 <style>
 body {font-family: Arial, sans-serif; text-align: center; padding: 20px; background-color: #121212; color: #f5f5f5;}
-#stimulus-word {font-size: 64px; font-weight: bold; margin: 36px 0;}
-.color-btn {font-size: 22px; padding: 18px 24px; margin: 8px; width: 42%; max-width:220px; background-color: #22262e; color:#f5f5f5; border: 2px solid #3c424f; border-radius: 10px; cursor: pointer;}
 #stimulus-word {display: block; font-size: 64px; font-weight: bold; margin: 36px 0;}
-#test-screen {display:none;}
+.color-btn {font-size: 22px; padding: 18px 24px; margin: 8px; width: 42%; max-width: 220px; background-color: #22262e; color: #f5f5f5; border: 2px solid #3c424f; border-radius: 10px; cursor: pointer;}
+#test-screen {display: none;}
+#end-screen {display: none;}
 </style>
 </head>
 <body>
 <div id="start-screen">
 <h1>Stroop Color-Word Test</h1>
 <p>Tap the button that matches the ink color, not the word.</p>
-<div  class= "start-controls">
-<label class= "practice-option">
-<input type= "checkbox" id= "practice-toggle"> Include 12-trial practice block (Day 1 only)
+<div class="start-controls">
+<label class="practice-option">
+<input type="checkbox" id="practice-toggle"> Include 12-trial practice block (Day 1 only)
 </label>
 <button id="start-btn">Start Task</button>
 </div>
+</div>
+
 <div id="test-screen">
 <div id="stimulus-word">RED</div>
 <button class="color-btn" data-color="red">RED</button>
@@ -29,138 +31,214 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
 <button class="color-btn" data-color="green">GREEN</button>
 <button class="color-btn" data-color="yellow">YELLOW</button>
 </div>
-<div id="test-screen">
-<div id="stimulus-word">RED</div>
-<button class="color-btn" data-color="red">RED</button>
-<button class="color-btn" data-color="blue">BLUE</button>
-<button class="color-btn" data-color="green">GREEN</button>
-<button class="color-btn" data-color="yellow">YELLOW</button>
+
+<div id="end-screen">
+<h2>Task Complete</h2>
+<p id="summary-stats"></p>
+<textarea id="csv-output" rows="6" style="width: 90%; max-width: 640px;" readonly></textarea>
 </div>
-<div id="end-screen" style="display: none;">
-  <h2>Task Complete</h2>
-  <p id="summary-stats"></p>
+
 <script>
 const startScreen = document.getElementById("start-screen");
 const testScreen = document.getElementById("test-screen");
+const endScreen = document.getElementById("end-screen");
+const summaryStats = document.getElementById("summary-stats");
+const csvOutput = document.getElementById("csv-output");
 const startBtn = document.getElementById("start-btn");
 const practiceToggle = document.getElementById("practice-toggle");
 const wordBox = document.getElementById("stimulus-word");
 const colorButtons = document.querySelectorAll(".color-btn");
 const colors = ["red", "blue", "green", "yellow"];
-const neutralStimulus = "XXXX"
+const neutralStimulus = "XXXX";
 const inkColors = {red: "#ff4d4d", blue: "#4da6ff", green: "#38d968", yellow: "#f5c518"};
-let trials = []
-let currentIndex = 0
-let startTime = 0
+let trials = [];
+let currentIndex = 0;
+let startTime = 0;
 let activeTrial = null;
-let results = []
-function pickRandom(arr) {return arr[Math.floor(Math.random()*arr.length)];}
-function shuffleArray(list) {for (let i = list.length - 1; i>0; i--){const j = Math.floor(Math.random()*(i+1));
-const temp = list[i];
-list[i]=list[j];
-list[j]=temp;}
-return list;}
-function preventImmediateRepeats(list) {
-for (let i = 1; i < list.length; i++) {
-if (list[i].word === list[i - 1].word && list[i].ink === list[i - 1].ink) {
-for (let j = i + 1; j < list.length; j++) {
-if (list[j].word !== list[i - 1].word || list[j].ink !== list[i - 1].ink) {
-const temp = list[i];
-list[i] = list[j];
-list[j] = temp;
-break;
-}}}}
-return list;}
-function makeTrial(condition, isPractice = false)
-{const ink = pickRandom(colors);
-if(condition === "congruent") {return {word: ink.toUpperCase(), ink:ink, condition:condition, isPractice:isPractice};}
-return {word:neutralStimulus, ink:ink, condition:"neutral", isPractice:isPractice};}
-function buildTrialList (includePractice) {
-const scoredTrials = [];
-const trialsPerCondition = 16;
-for (let i=0; i<trialsPerCondition; i++){
-const ink = pickRandom(colors);
-scoredTrials.push({word:ink.toUpperCase(), ink:ink, condition:"congruent", isPractice:false});}
-for (let i=0; i<trialsPerCondition; i++){
-const ink = pickRandom(colors);
-const wordColor = pickRandom(colors.filter(function(c) {return c !== ink; }));
-scoredTrials.push({word:wordColor.toUpperCase(), ink:ink, condition: "incongruent", isPractice:false});}
-for (let i=0; i<trialsPerCondition; i++){
-const ink = pickRandom(colors);
-scoredTrials.push({word:neutralStimulus, ink:ink, condition:"neutral", isPractice:false});}
-shuffleArray(scoredTrials);
-preventImmediateRepeats(scoredTrials);
-if (includePractice)
-{const practiceTrials = []
-for(let i=0; i<4; i++)
-{const cInk = pickRandom(colors); practiceTrials.push({word:cInk.toUpperCase(), ink:cInk, condition: "congruent", isPractice:true})
-const incInk = pickRandom(colors); const incWord = pickRandom(colors.filter(function(c) {return c !== incInk; }));
-practiceTrials.push({word:incWord.toUpperCase(), ink:incInk, condition:"incongruent", isPractice: true});
-const nInk = pickRandom(colors); 
-practiceTrials.push({word:neutralStimulus, ink:nInk, condition:"neutral", isPractice:true});}
-shuffleArray(practiceTrials);
-preventImmediateRepeats(practiceTrials);
-return practiceTrials.concat(scoredTrials);}
-return scoredTrials;}
-startBtn.addEventListener("click", function(){
-trials=buildTrialList (practiceToggle.checked);
-currentIndex = 0; results = []
-startScreen.style.display = "none"; 
-testScreen.style.display = "block"
-activeTrial = trials[currentIndex];
-wordBox.textContent = activeTrial.word;
-wordBox.style.color = inkColors[activeTrial.ink];
-startTime = performance.now();});
-colorButtons.forEach(function(btn){
-btn.addEventListener("click", function(){
-if (!activeTrial) {return;}
-function meanRtForCondition(rows, conditionName) {
-const matches = rows.filter(function(r) {
-return !r.isPractice && r.correct && r.rtMs >= 150 && r.condition === conditionName;
-});
-if (matches.length === 0) {
-return "N/A";}
-const sum = matches.reduce(function(acc, r) {
-return acc + r.rtMs;
-}, 0);
-return Math.round(sum / matches.length) + " ms";
+let results = [];
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
 }
-const rtMs = performance.now()- startTime;
-const chosenColor =  btn.dataset.color;
-const correct = chosenColor === activeTrial.ink;
-results.push({trialNumber: currentIndex + 1, condition: activeTrial.condition, word: activeTrial.word, ink: activeTrial.ink, chosenColor: chosenColor, correct: correct, rtMs: rtMs, isPractice: activeTrial.isPractice}); 
-currentIndex = currentIndex + 1; if (currentIndex < trials.length) {
-activeTrial = trials[currentIndex];
-wordBox.textContent = activeTrial.word;
-wordBox.style.color = inkColors[activeTrial.ink];
-startTime = performance.now();
-}else{ 
-activeTrial = null;
-testScreen.style.display = "none" }
-const congruentMean = meanRtForCondition(results, "congruent");
-const incongruentMean = meanRtForCondition(results, "incongruent");
-const neutralMean = meanRtForCondition(results, "neutral");
-document.getElementById("summary-stats").textContent =
-"Mean Correct RT (>=150 ms) — Congruent: " + congruentMean +
-" | Incongruent: " + incongruentMean +
-" | Neutral: " + neutralMean;
-document.getElementById("end-screen").style.display = "block";
+
+function shuffleArray(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = list[i];
+    list[i] = list[j];
+    list[j] = temp;
+  }
+  return list;
+}
+
+function preventImmediateRepeats(list) {
+  for (let i = 1; i < list.length; i++) {
+    if (list[i].word === list[i - 1].word && list[i].ink === list[i - 1].ink) {
+      for (let j = i + 1; j < list.length; j++) {
+        if (list[j].word !== list[i - 1].word || list[j].ink !== list[i - 1].ink) {
+          const temp = list[i];
+          list[i] = list[j];
+          list[j] = temp;
+          break;
+        }
+      }
+    }
+  }
+  return list;
+}
+
+function makeTrial(condition, isPractice = false) {
+  const ink = pickRandom(colors);
+  if (condition === "congruent") {
+    return {word: ink.toUpperCase(), ink: ink, condition: condition, isPractice: isPractice};
+  }
+  return {word: neutralStimulus, ink: ink, condition: "neutral", isPractice: isPractice};
+}
+
+function buildTrialList(includePractice) {
+  const scoredTrials = [];
+  const trialsPerCondition = 16;
+  for (let i = 0; i < trialsPerCondition; i++) {
+    const ink = pickRandom(colors);
+    scoredTrials.push({word: ink.toUpperCase(), ink: ink, condition: "congruent", isPractice: false});
+  }
+  for (let i = 0; i < trialsPerCondition; i++) {
+    const ink = pickRandom(colors);
+    const wordColor = pickRandom(colors.filter(function(c) { return c !== ink; }));
+    scoredTrials.push({word: wordColor.toUpperCase(), ink: ink, condition: "incongruent", isPractice: false});
+  }
+  for (let i = 0; i < trialsPerCondition; i++) {
+    const ink = pickRandom(colors);
+    scoredTrials.push({word: neutralStimulus, ink: ink, condition: "neutral", isPractice: false});
+  }
+  shuffleArray(scoredTrials);
+  preventImmediateRepeats(scoredTrials);
+  if (includePractice) {
+    const practiceTrials = [];
+    for (let i = 0; i < 4; i++) {
+      const cInk = pickRandom(colors);
+      practiceTrials.push({word: cInk.toUpperCase(), ink: cInk, condition: "congruent", isPractice: true});
+      const incInk = pickRandom(colors);
+      const incWord = pickRandom(colors.filter(function(c) { return c !== incInk; }));
+      practiceTrials.push({word: incWord.toUpperCase(), ink: incInk, condition: "incongruent", isPractice: true});
+      const nInk = pickRandom(colors);
+      practiceTrials.push({word: neutralStimulus, ink: nInk, condition: "neutral", isPractice: true});
+    }
+    shuffleArray(practiceTrials);
+    preventImmediateRepeats(practiceTrials);
+    return practiceTrials.concat(scoredTrials);
+  }
+  return scoredTrials;
+}
+
+function meanRtForCondition(rows, conditionName) {
+  const matches = rows.filter(function(r) {
+    return !r.isPractice && r.correct && r.rtMs >= 150 && r.condition === conditionName;
+  });
+  if (matches.length === 0) {
+    return "N/A";
+  }
+  const sum = matches.reduce(function(acc, r) {
+    return acc + r.rtMs;
+  }, 0);
+  return Math.round(sum / matches.length) + " ms";
+}
+
+function escapeCsvCell(value) {
+  const str = String(value == null ? "" : value);
+  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+  return str;
+}
+
+function buildCsvText(rows, participantName) {
+  const headers = [
+    "participantName",
+    "trialNumber",
+    "condition",
+    "word",
+    "ink",
+    "chosenColor",
+    "correct",
+    "rtMs",
+    "isPractice"
+  ];
+  const lines = [headers.join(",")];
+  rows.forEach(function(r, idx) {
+    const rowValues = [
+      participantName || "",
+      r.trialNumber != null ? r.trialNumber : idx + 1,
+      r.condition,
+      r.word,
+      r.ink,
+      r.chosenColor,
+      r.correct,
+      r.rtMs,
+      r.isPractice
+    ];
+    lines.push(rowValues.map(escapeCsvCell).join(","));
+  });
+  return lines.join("\n");
+}
+
+startBtn.addEventListener("click", function() {
+  trials = buildTrialList(practiceToggle.checked);
+  currentIndex = 0;
+  results = [];
+  startScreen.style.display = "none";
+  testScreen.style.display = "block";
+  activeTrial = trials[currentIndex];
+  wordBox.textContent = activeTrial.word;
+  wordBox.style.color = inkColors[activeTrial.ink];
+  startTime = performance.now();
 });
+
+colorButtons.forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    if (!activeTrial) { return; }
+    const rtMs = performance.now() - startTime;
+    const chosenColor = btn.dataset.color;
+    const correct = chosenColor === activeTrial.ink;
+    results.push({
+      trialNumber: currentIndex + 1,
+      condition: activeTrial.condition,
+      word: activeTrial.word,
+      ink: activeTrial.ink,
+      chosenColor: chosenColor,
+      correct: correct,
+      rtMs: rtMs,
+      isPractice: activeTrial.isPractice
+    });
+    currentIndex = currentIndex + 1;
+    if (currentIndex < trials.length) {
+      activeTrial = trials[currentIndex];
+      wordBox.textContent = activeTrial.word;
+      wordBox.style.color = inkColors[activeTrial.ink];
+      startTime = performance.now();
+    } else {
+      activeTrial = null;
+      testScreen.style.display = "none";
+
+      const congruentMean = meanRtForCondition(results, "congruent");
+      const incongruentMean = meanRtForCondition(results, "incongruent");
+      const neutralMean = meanRtForCondition(results, "neutral");
+
+      summaryStats.textContent =
+        "Mean Correct RT (>=150 ms) — Congruent: " + congruentMean +
+        " | Incongruent: " + incongruentMean +
+        " | Neutral: " + neutralMean;
+
+      const nameInput = document.getElementById("participant-name");
+      const participantName = nameInput ? nameInput.value.trim() : "";
+      csvOutput.value = buildCsvText(results, participantName);
+
+      endScreen.style.display = "block";
+    }
+  });
 });
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
 
   
