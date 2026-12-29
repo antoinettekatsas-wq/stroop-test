@@ -16,6 +16,34 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
 <div id="start-screen">
 <h1>Stroop Color-Word Test</h1>
 <p>Tap the button that matches the ink color, not the word.</p>
+<div class="participant-info" style="margin-bottom: 16px;">
+<label for="participant-name" style="display: block; margin-bottom: 6px;">Full Name</label>
+<input
+  type="text"
+  id="participant-name"
+  placeholder="Enter your name"
+  style="padding: 8px 12px; font-size: 16px; border-radius: 6px; border: 1px solid #3c424f; background-color: #22262e; color: #f5f5f5; width: 240px; max-width: 90%;"
+>
+
+<label for="session-day" style="display: block; margin-top: 14px; margin-bottom: 6px;">Study Day</label>
+<select
+  id="session-day"
+  style="padding: 8px 12px; font-size: 16px; border-radius: 6px; border: 1px solid #3c424f; background-color: #22262e; color: #f5f5f5; width: 240px; max-width: 90%;"
+>
+  <option value="day 1 (1/18/2027)">day 1 (1/18/2027)</option>
+  <option value="day 2 (1/19/2027)">day 2 (1/19/2027)</option>
+  <option value="day 3 (1/20/2027)">day 3 (1/20/2027)</option>
+  <option value="day 4 (1/21/2027)">day 4 (1/21/2027)</option>
+  <option value="day 5 (1/22/2027)">day 5 (1/22/2027)</option>
+  <option value="day 6 (1/23/2027)">day 6 (1/23/2027)</option>
+  <option value="day 7 (1/24/2027)">day 7 (1/24/2027)</option>
+  <option value="day 8 (1/25/2027)">day 8 (1/25/2027)</option>
+  <option value="day 9 (1/26/2027)">day 9 (1/26/2027)</option>
+  <option value="day 10 (1/27/2027)">day 10 (1/27/2027)</option>
+  <option value="day 11 (1/28/2027)">day 11 (1/28/2027)</option>
+  <option value="day 12 (1/29/2027)">day 12 (1/29/2027)</option>
+</select>
+</div>
 <div class="start-controls">
 <label class="practice-option">
 <input type="checkbox" id="practice-toggle"> Include 12-trial practice block (Day 1 only)
@@ -152,9 +180,10 @@ function escapeCsvCell(value) {
   return str;
 }
 
-function buildCsvText(rows, participantName) {
+function buildCsvText(rows, participantName, sessionDay) {
   const headers = [
     "participantName",
+    "sessionDay",
     "trialNumber",
     "condition",
     "word",
@@ -168,6 +197,7 @@ function buildCsvText(rows, participantName) {
   rows.forEach(function(r, idx) {
     const rowValues = [
       participantName || "",
+      sessionDay || "",
       r.trialNumber != null ? r.trialNumber : idx + 1,
       r.condition,
       r.word,
@@ -230,8 +260,10 @@ colorButtons.forEach(function(btn) {
         " | Neutral: " + neutralMean;
 
       const nameInput = document.getElementById("participant-name");
+      const daySelect = document.getElementById("session-day");
       const participantName = nameInput ? nameInput.value.trim() : "";
-      csvOutput.value = buildCsvText(results, participantName);
+      const sessionDay = daySelect ? daySelect.value : "";
+      csvOutput.value = buildCsvText(results, participantName, sessionDay);
 
       endScreen.style.display = "block";
     }
@@ -240,5 +272,3 @@ colorButtons.forEach(function(btn) {
 </script>
 </body>
 </html>
-
-  
