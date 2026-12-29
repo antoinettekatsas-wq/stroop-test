@@ -49,6 +49,17 @@ const temp = list[i];
 list[i]=list[j];
 list[j]=temp;}
 return list;}
+function preventImmediateRepeats(list) {
+for (let i = 1; i < list.length; i++) {
+if (list[i].word === list[i - 1].word && list[i].ink === list[i - 1].ink) {
+for (let j = i + 1; j < list.length; j++) {
+if (list[j].word !== list[i - 1].word || list[j].ink !== list[i - 1].ink) {
+const temp = list[i];
+list[i] = list[j];
+list[j] = temp;
+break;
+}}}}
+return list;}
 function makeTrial(condition, isPractice = false)
 {const ink = pickRandom(colors);
 if(condition === "congruent") {return {word: ink.toUpperCase(), ink:ink, condition:condition, isPractice:isPractice};}
@@ -67,6 +78,7 @@ for (let i=0; i<trialsPerCondition; i++){
 const ink = pickRandom(colors);
 scoredTrials.push({word:neutralStimulus, ink:ink, condition:"neutral", isPractice:false});}
 shuffleArray(scoredTrials);
+preventImmediateRepeats(scoredTrials);
 if (includePractice)
 {const practiceTrials = []
 for(let i=0; i<4; i++)
@@ -76,6 +88,7 @@ practiceTrials.push({word:incWord.toUpperCase(), ink:incInk, condition:"incongru
 const nInk = pickRandom(colors); 
 practiceTrials.push({word:neutralStimulus, ink:nInk, condition:"neutral", isPractice:true});}
 shuffleArray(practiceTrials);
+preventImmediateRepeats(practiceTrials);
 return practiceTrials.concat(scoredTrials);}
 return scoredTrials;}
 startBtn.addEventListener("click", function(){
