@@ -10,6 +10,7 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
 .color-btn {font-size: 22px; padding: 18px 24px; margin: 8px; width: 42%; max-width: 220px; background-color: #22262e; color: #f5f5f5; border: 2px solid #3c424f; border-radius: 10px; cursor: pointer;}
 #test-screen {display: none;}
 #end-screen {display: none;}
+#name-error {color: #ff6b6b; font-size: 14px; margin-top: 8px; min-height: 20px;}
 </style>
 </head>
 <body>
@@ -24,6 +25,7 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
   placeholder="Enter your name"
   style="padding: 8px 12px; font-size: 16px; border-radius: 6px; border: 1px solid #3c424f; background-color: #22262e; color: #f5f5f5; width: 240px; max-width: 90%;"
 >
+<p id="name-error" aria-live="polite"></p>
 
 <label for="session-day" style="display: block; margin-top: 14px; margin-bottom: 6px;">Study Day</label>
 <select
@@ -64,6 +66,16 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
 <h2>Task Complete</h2>
 <p id="summary-stats"></p>
 <textarea id="csv-output" rows="6" style="width: 90%; max-width: 640px;" readonly></textarea>
+<div style="margin-top: 12px;">
+  <button
+    type="button"
+    id="copy-csv-btn"
+    style="padding: 10px 18px; font-size: 16px; border-radius: 8px; border: 1px solid #3c424f; background-color: #22262e; color: #f5f5f5; cursor: pointer;"
+  >
+    Copy CSV
+  </button>
+  <p id="copy-status" aria-live="polite" style="font-size: 14px; color: #38d968; margin-top: 8px; min-height: 20px;"></p>
+</div>
 </div>
 
 <script>
@@ -72,8 +84,13 @@ const testScreen = document.getElementById("test-screen");
 const endScreen = document.getElementById("end-screen");
 const summaryStats = document.getElementById("summary-stats");
 const csvOutput = document.getElementById("csv-output");
+const copyCsvBtn = document.getElementById("copy-csv-btn");
+const copyStatus = document.getElementById("copy-status");
 const startBtn = document.getElementById("start-btn");
 const practiceToggle = document.getElementById("practice-toggle");
+const nameInput = document.getElementById("participant-name");
+const nameError = document.getElementById("name-error");
+const daySelect = document.getElementById("session-day");
 const wordBox = document.getElementById("stimulus-word");
 const colorButtons = document.querySelectorAll(".color-btn");
 const colors = ["red", "blue", "green", "yellow"];
@@ -212,7 +229,22 @@ function buildCsvText(rows, participantName, sessionDay) {
   return lines.join("\n");
 }
 
+nameInput.addEventListener("input", function() {
+  if (nameInput.value.trim() !== "") {
+    nameError.textContent = "";
+  }
+});
+
 startBtn.addEventListener("click", function() {
+  const participantName = nameInput.value.trim();
+  if (!participantName) {
+    nameError.textContent = "please input full name before beginning";
+    nameInput.focus();
+    return;
+  }
+  nameError.textContent = "";
+  copyStatus.textContent = "";
+
   trials = buildTrialList(practiceToggle.checked);
   currentIndex = 0;
   results = [];
@@ -259,15 +291,33 @@ colorButtons.forEach(function(btn) {
         " | Incongruent: " + incongruentMean +
         " | Neutral: " + neutralMean;
 
-      const nameInput = document.getElementById("participant-name");
-      const daySelect = document.getElementById("session-day");
-      const participantName = nameInput ? nameInput.value.trim() : "";
-      const sessionDay = daySelect ? daySelect.value : "";
+      const participantName = nameInput.value.trim();
+      const sessionDay = daySelect.value;
       csvOutput.value = buildCsvText(results, participantName, sessionDay);
 
       endScreen.style.display = "block";
     }
   });
+});
+
+copyCsvBtn.addEventListener("click", async function() {
+  const text = csvOutput.value;
+  if (!text) { return; }
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      csvOutput.focus();
+      csvOutput.select();
+      document.execCommand("copy");
+    }
+    copyStatus.textContent = "CSV copied! Paste it into the Google Form box.";
+  } catch (err) {
+    csvOutput.focus();
+    csvOutput.select();
+    copyStatus.textContent = "Couldn't auto-copy—text is selected, press Ctrl+C (or Cmd+C).";
+  }
 });
 </script>
 </body>
