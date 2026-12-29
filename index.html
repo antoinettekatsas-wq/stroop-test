@@ -215,7 +215,7 @@ function buildCsvText(rows, participantName, sessionDay) {
   ];
 
   const validRows = rows.filter(function(r) {
-    return !r.isPractice && r.correct && r.rtMs >= 150;
+    return !r.isPractice;
   });
 
   const lines = [headers.join(",")];
