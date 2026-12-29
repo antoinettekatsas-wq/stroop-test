@@ -83,6 +83,7 @@ if (!activeTrial) {return;}
 const rtMs = performance.now()- startTime;
 const chosenColor =  btn.dataset.color;
 const correct = chosenColor === activeTrial.ink;
+results.push({trialNumber: currentIndex + 1, condition: activeTrial.condition, word: activeTrial.word, ink: activeTrial.ink, chosenColor: chosenColor, correct: correct, rtMs: rtMs, isPractice: active.Trial.isPractice}); 
 currentIndex = currentIndex + 1; if (currentIndex < trials.length) {
 activeTrial = trials[currentIndex];
 wordBox.textContent = activeTrial.word;
