@@ -29,6 +29,16 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
 <button class="color-btn" data-color="green">GREEN</button>
 <button class="color-btn" data-color="yellow">YELLOW</button>
 </div>
+<div id="test-screen">
+<div id="stimulus-word">RED</div>
+<button class="color-btn" data-color="red">RED</button>
+<button class="color-btn" data-color="blue">BLUE</button>
+<button class="color-btn" data-color="green">GREEN</button>
+<button class="color-btn" data-color="yellow">YELLOW</button>
+</div>
+<div id="end-screen" style="display: none;">
+  <h2>Task Complete</h2>
+  <p id="summary-stats"></p>
 <script>
 const startScreen = document.getElementById("start-screen");
 const testScreen = document.getElementById("test-screen");
