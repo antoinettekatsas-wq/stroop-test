@@ -9,6 +9,7 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
 #stimulus-word {font-size: 64px; font-weight: bold; margin: 36px 0;}
 .color-btn {font-size: 22px; padding: 18px 24px; margin: 8px; width: 42%; max-width:220px; border: 2px solid #222; border-radius: 10px; cursor: pointer;}
 #stimulus-word {display: block; font-size: 64px; font-weight: bold; margin: 36px 0;}
+#test-screen {display:none;}
 </style>
 </head>
 <body>
@@ -80,8 +81,10 @@ return scoredTrials;}
 startBtn.addEventListener("click", function(){
 trials=buildTrialList (practiceToggle.checked);
 currentIndex = 0; results = []
-startScreen.style.display = "none"; testScreen.style.display = "block"
+startScreen.style.display = "none"; 
+testScreen.style.display = "block"
 activeTrial = trials[currentIndex];
+wordBox.textContent = activetrial.word;
 wordBox.style.color = inkColors[activeTrial.ink];
 startTime = performance.now();});
 colorButtons.forEach(function(btn){
