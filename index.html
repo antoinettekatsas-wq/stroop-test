@@ -65,18 +65,23 @@ body {font-family: Arial, sans-serif; text-align: center; padding: 20px; backgro
 <div id="end-screen">
 <h2>Task Complete</h2>
 <p id="summary-stats"></p>
-<textarea id="csv-output" rows="6" style="width: 90%; max-width: 640px;" readonly></textarea>
+<input
+  type="text"
+  id="csv-output"
+  readonly
+  style="width: 90%; max-width: 420px; padding: 10px 12px; font-size: 16px; text-align: center; border-radius: 8px; border: 1px solid #3c424f; background-color: #22262e; color: #f5f5f5;"
+>
 <div style="margin-top: 12px;">
   <button
     type="button"
     id="copy-csv-btn"
     style="padding: 10px 18px; font-size: 16px; border-radius: 8px; border: 1px solid #3c424f; background-color: #22262e; color: #f5f5f5; cursor: pointer;"
   >
-    Copy CSV
+    Copy Scores
   </button>
   <p id="copy-status" aria-live="polite" style="font-size: 14px; color: #38d968; margin-top: 8px; min-height: 20px;"></p>
   <p id="form-reminder" style="font-size: 14px; color: #d0d0d0; max-width: 560px; margin: 10px auto 0; line-height: 1.4;">
-    Before closing this tab, return to the Google Form and paste the CSV text into the corresponding text box in the form.
+    Before closing this tab, return to the Google Form and paste those three numbers into the form box.
   </p>
 </div>
 </div>
@@ -135,14 +140,6 @@ function preventImmediateRepeats(list) {
   return list;
 }
 
-function makeTrial(condition, isPractice = false) {
-  const ink = pickRandom(colors);
-  if (condition === "congruent") {
-    return {word: ink.toUpperCase(), ink: ink, condition: condition, isPractice: isPractice};
-  }
-  return {word: neutralStimulus, ink: ink, condition: "neutral", isPractice: isPractice};
-}
-
 function buildTrialList(includePractice) {
   const scoredTrials = [];
   const trialsPerCondition = 16;
@@ -179,63 +176,25 @@ function buildTrialList(includePractice) {
   return scoredTrials;
 }
 
-function meanRtForCondition(rows, conditionName) {
+function meanRtNumber(rows, conditionName) {
   const matches = rows.filter(function(r) {
     return !r.isPractice && r.correct && r.rtMs >= 150 && r.condition === conditionName;
   });
   if (matches.length === 0) {
-    return "N/A";
+    return "";
   }
   const sum = matches.reduce(function(acc, r) {
     return acc + r.rtMs;
   }, 0);
-  return Math.round(sum / matches.length) + " ms";
+  return Math.round(sum / matches.length);
 }
 
-function escapeCsvCell(value) {
-  const str = String(value == null ? "" : value);
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
-    return '"' + str.replace(/"/g, '""') + '"';
-  }
-  return str;
+function formatMsDisplay(val) {
+  return val === "" ? "N/A" : val + " ms";
 }
 
-function buildCsvText(rows, participantName, sessionDay) {
-  const headers = [
-    "participantName",
-    "sessionDay",
-    "trialNumber",
-    "condition",
-    "word",
-    "ink",
-    "chosenColor",
-    "correct",
-    "rtMs",
-    "isPractice"
-  ];
-
-  const validRows = rows.filter(function(r) {
-    return !r.isPractice;
-  });
-
-  const lines = [headers.join(",")];
-  validRows.forEach(function(r, idx) {
-    const rowValues = [
-      participantName || "",
-      sessionDay || "",
-      r.trialNumber != null ? r.trialNumber : idx + 1,
-      r.condition,
-      r.word,
-      r.ink,
-      r.chosenColor,
-      r.correct,
-      r.rtMs,
-      r.isPractice
-    ];
-    lines.push(rowValues.map(escapeCsvCell).join(","));
-  });
-
-  return lines.join("\n");
+function buildSummaryLine(cong, incong, neut) {
+  return [cong, incong, neut].join(", ");
 }
 
 nameInput.addEventListener("input", function() {
@@ -291,18 +250,16 @@ colorButtons.forEach(function(btn) {
       activeTrial = null;
       testScreen.style.display = "none";
 
-      const congruentMean = meanRtForCondition(results, "congruent");
-      const incongruentMean = meanRtForCondition(results, "incongruent");
-      const neutralMean = meanRtForCondition(results, "neutral");
+      const congruentMean = meanRtNumber(results, "congruent");
+      const incongruentMean = meanRtNumber(results, "incongruent");
+      const neutralMean = meanRtNumber(results, "neutral");
 
       summaryStats.textContent =
-        "Mean Correct RT (>=150 ms) — Congruent: " + congruentMean +
-        " | Incongruent: " + incongruentMean +
-        " | Neutral: " + neutralMean;
+        "Mean Correct RT (>=150 ms) — Congruent: " + formatMsDisplay(congruentMean) +
+        " | Incongruent: " + formatMsDisplay(incongruentMean) +
+        " | Neutral: " + formatMsDisplay(neutralMean);
 
-      const participantName = nameInput.value.trim();
-      const sessionDay = daySelect.value;
-      csvOutput.value = buildCsvText(results, participantName, sessionDay);
+      csvOutput.value = buildSummaryLine(congruentMean, incongruentMean, neutralMean);
 
       endScreen.style.display = "block";
     }
@@ -321,7 +278,7 @@ copyCsvBtn.addEventListener("click", async function() {
       csvOutput.select();
       document.execCommand("copy");
     }
-    copyStatus.textContent = "CSV copied! Paste it into the Google Form box.";
+    copyStatus.textContent = "Scores copied! Paste them into the Google Form box.";
   } catch (err) {
     csvOutput.focus();
     csvOutput.select();
